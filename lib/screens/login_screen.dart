@@ -33,8 +33,25 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    // Check if we can pre-fill from a recently used credential?
-    // Or just let user open Saved Logins.
+    _loadSavedCredential();
+  }
+
+  Future<void> _loadSavedCredential() async {
+    final credentials = await _storageService.getCredentials();
+    if (credentials.isNotEmpty) {
+      final cred = credentials.last;
+      if (mounted) {
+        setState(() {
+          if (cred.url.contains('cmms') || cred.database.contains('CMMS')) {
+            _selectedSystem = 'CMMS';
+          } else {
+            _selectedSystem = 'ERP';
+          }
+          _usernameController.text = cred.username;
+          _passwordController.text = cred.password;
+        });
+      }
+    }
   }
 
   Future<void> _login() async {
