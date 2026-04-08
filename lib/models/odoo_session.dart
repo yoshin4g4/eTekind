@@ -4,6 +4,7 @@ class OdooSession {
   final String database;
   final String url;
   final String username;
+  final bool isInternalUser;
 
   OdooSession({
     required this.sessionId,
@@ -11,6 +12,7 @@ class OdooSession {
     required this.database,
     required this.url,
     required this.username,
+    this.isInternalUser = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -19,6 +21,7 @@ class OdooSession {
         'database': database,
         'url': url,
         'username': username,
+        'isInternalUser': isInternalUser,
       };
 
   factory OdooSession.fromJson(Map<String, dynamic> json) => OdooSession(
@@ -27,5 +30,6 @@ class OdooSession {
         database: json['database'] ?? '',
         url: json['url'] ?? '',
         username: json['username'] ?? '',
+        isInternalUser: json['isInternalUser'] ?? false,
       );
 }

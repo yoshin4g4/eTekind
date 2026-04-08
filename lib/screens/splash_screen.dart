@@ -37,13 +37,13 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             // Custom Logo
             Image.asset(
-              'assets/images/logo.png',
+              'assets/images/icon.png',
               width: 150,
               height: 150,
             ),
             const SizedBox(height: 20),
             const Text(
-              'Odoo Mobile',
+              'eTekind',
               style: AppTextStyles.heading,
             ),
             const SizedBox(height: 40),

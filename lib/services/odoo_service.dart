@@ -62,6 +62,7 @@ class OdooService {
               database: result['db'] ?? database,
               url: url,
               username: result['username'] ?? username,
+              isInternalUser: result['is_internal_user'] ?? false,
             );
           }
         }

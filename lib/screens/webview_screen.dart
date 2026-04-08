@@ -48,8 +48,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Odoo Mobile'),
-        backgroundColor: AppColors.primary, // Using primary color for AppBar
+        title: const Text('eTekind'),
+        backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         actions: [
           IconButton(

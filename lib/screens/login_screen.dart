@@ -16,11 +16,12 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  // Selection
+  String _selectedSystem = 'ERP'; // 'ERP' or 'CMMS'
+
   // Controllers
-  final _urlController = TextEditingController(text: 'https://demo.odoo.com');
-  final _dbController = TextEditingController(text: 'demo');
-  final _usernameController = TextEditingController(text: 'admin');
-  final _passwordController = TextEditingController(text: 'admin');
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   bool _saveLogin = true;
   bool _isLoading = false;
@@ -44,8 +45,12 @@ class _LoginScreenState extends State<LoginScreen> {
       _errorMessage = null;
     });
 
-    final url = _urlController.text.trim();
-    final db = _dbController.text.trim();
+    final url = _selectedSystem == 'ERP' 
+        ? 'https://jayateknik.co.id' 
+        : 'https://cmms.jayateknik.co.id';
+    final db = _selectedSystem == 'ERP' 
+        ? 'PROD_JTI' 
+        : 'JTI_CMMS';
     final username = _usernameController.text.trim();
     final password = _passwordController.text.trim();
 
@@ -96,9 +101,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (!mounted) return;
 
+        final targetUrl = session.isInternalUser ? '$url/web' : '$url/my';
+
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (_) => WebViewScreen(initialUrl: url),
+            builder: (_) => WebViewScreen(initialUrl: targetUrl),
           ),
         );
       } else {
@@ -144,10 +151,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           title: Text('${cred.url} (${cred.database})'),
                           subtitle: Text(cred.username),
                           onTap: () {
-                            _urlController.text = cred.url;
-                            _dbController.text = cred.database;
-                            _usernameController.text = cred.username;
-                            _passwordController.text = cred.password;
+                            setState(() {
+                              if (cred.url.contains('cmms') || cred.database.contains('CMMS')) {
+                                _selectedSystem = 'CMMS';
+                              } else {
+                                _selectedSystem = 'ERP';
+                              }
+                              _usernameController.text = cred.username;
+                              _passwordController.text = cred.password;
+                            });
                             Navigator.pop(context);
                           },
                           trailing: IconButton(
@@ -192,8 +204,10 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Logo or Header
-                const Icon(Icons.lock_outline,
-                    size: 64, color: AppColors.primary),
+                Image.asset(
+                  'assets/images/JTI.png',
+                  height: 80,
+                ),
                 const SizedBox(height: 24),
 
                 if (_errorMessage != null)
@@ -207,33 +221,85 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
 
-                TextFormField(
-                  controller: _urlController,
-                  decoration: const InputDecoration(
-                    labelText: 'URL',
-                    hintText: 'https://your-odoo-instance.com',
-                    prefixIcon: Icon(Icons.link),
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: TextInputType.url,
-                  validator: (value) => value == null || value.isEmpty
-                      ? 'Please enter URL'
-                      : null,
+                // Custom Selection Cards for System Type
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedSystem = 'ERP'),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeInOut,
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          decoration: BoxDecoration(
+                            color: _selectedSystem == 'ERP' ? AppColors.primary : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: _selectedSystem == 'ERP' ? AppColors.primary : Colors.grey.shade300,
+                              width: 2,
+                            ),
+                            boxShadow: _selectedSystem == 'ERP'
+                                ? [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 12, offset: const Offset(0, 6))]
+                                : [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))],
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(Icons.domain, 
+                                size: 36, 
+                                color: _selectedSystem == 'ERP' ? Colors.white : Colors.grey.shade600),
+                              const SizedBox(height: 12),
+                              Text('ERP',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: _selectedSystem == 'ERP' ? Colors.white : Colors.grey.shade800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedSystem = 'CMMS'),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeInOut,
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          decoration: BoxDecoration(
+                            color: _selectedSystem == 'CMMS' ? AppColors.primary : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: _selectedSystem == 'CMMS' ? AppColors.primary : Colors.grey.shade300,
+                              width: 2,
+                            ),
+                            boxShadow: _selectedSystem == 'CMMS'
+                                ? [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 12, offset: const Offset(0, 6))]
+                                : [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))],
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(Icons.engineering, 
+                                size: 36, 
+                                color: _selectedSystem == 'CMMS' ? Colors.white : Colors.grey.shade600),
+                              const SizedBox(height: 12),
+                              Text('CMMS',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: _selectedSystem == 'CMMS' ? Colors.white : Colors.grey.shade800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _dbController,
-                  decoration: const InputDecoration(
-                    labelText: 'Database',
-                    prefixIcon: Icon(Icons.storage),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) => value == null || value.isEmpty
-                      ? 'Please enter Database'
-                      : null,
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
                 TextFormField(
                   controller: _usernameController,
