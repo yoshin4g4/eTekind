@@ -29,13 +29,18 @@ class OdooService {
         }),
       );
 
-      print('Auth response: ${response.statusCode} - ${response.body}');
+      print('Auth response [${response.statusCode}]: ${response.body}');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> body = jsonDecode(response.body);
 
         if (body.containsKey('error')) {
-          throw Exception(body['error']['message'] ?? 'Unknown Odoo error');
+          final error = body['error'];
+          final data = error['data'];
+          final detail = (data is Map ? data['message'] : null)
+              ?? error['message']
+              ?? 'Unknown Odoo error';
+          throw Exception(detail);
         }
 
         if (body.containsKey('result')) {

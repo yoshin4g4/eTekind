@@ -78,6 +78,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
               javaScriptEnabled: true,
               domStorageEnabled: true,
               databaseEnabled: true,
+              mediaPlaybackRequiresUserGesture: false,
+              allowFileAccess: true,
+              allowFileAccessFromFileURLs: true,
+              useHybridComposition: true,
+              geolocationEnabled: true,
             ),
             onWebViewCreated: (controller) {
               _webViewController = controller;
@@ -102,6 +107,19 @@ class _WebViewScreenState extends State<WebViewScreen> {
               setState(() {
                 _isLoading = false;
               });
+            },
+            onPermissionRequest: (controller, request) async {
+              return PermissionResponse(
+                resources: request.resources,
+                action: PermissionResponseAction.GRANT,
+              );
+            },
+            onGeolocationPermissionsShowPrompt: (controller, origin) async {
+              return GeolocationPermissionShowPromptResponse(
+                origin: origin,
+                allow: true,
+                retain: true,
+              );
             },
             onReceivedServerTrustAuthRequest: (controller, challenge) async {
               return ServerTrustAuthResponse(
